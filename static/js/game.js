@@ -94,33 +94,11 @@ function syncTokens(players) {
 }
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-function tokenSpot(i,pos){const c=tileCoord(pos);return {x:c.x+((i%2)*.22-.11),z:c.z+((i>>1)*.2-.1)}}
-// 單次跳躍：從 a 跳到 b（x/z 線性移動，y 用拋物線）
-async function hopOnce(token,a,b,duration,height){
-  const start=performance.now();
-  while(true){
-    const t=Math.min(1,(performance.now()-start)/duration);
-    token.position.set(THREE.MathUtils.lerp(a.x,b.x,t),Math.sin(t*Math.PI)*height,THREE.MathUtils.lerp(a.z,b.z,t));
-    // 落地時輕微壓扁，起跳時拉長
-    const sq=1+Math.sin(t*Math.PI)*.08; token.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
-    if(t>=1)break;
-    await sleep(16);
-  }
-  token.position.set(b.x,0,b.z); token.scale.set(1,1,1);
-}
-// 一格一格跳：從 from 依序跳過每一格直到 to（前進或後退皆可）
-async function moveToken(playerIndex, from, to, hopMs=260, height=.45){
-  const token=tokenGroups[playerIndex];
-  if(skipAnimation||from===to){const p=tokenSpot(playerIndex,to);token.position.set(p.x,0,p.z);return}
-  const dir=to>from?1:-1;
-  let prev=tokenSpot(playerIndex,from);
-  for(let pos=from+dir;;pos+=dir){
-    const next=tokenSpot(playerIndex,pos);
-    await hopOnce(token,prev,next,hopMs,height);
-    prev=next;
-    if(pos===to)break;
-    await sleep(50);
-  }
+async function moveToken(playerIndex, from, to, duration=460){
+  if(skipAnimation){const p=tileCoord(to);tokenGroups[playerIndex].position.set(p.x,.0,p.z);return}
+  const a=tileCoord(from),b=tileCoord(to),start=performance.now();
+  while(true){const t=Math.min(1,(performance.now()-start)/duration),e=ease(t);tokenGroups[playerIndex].position.set(THREE.MathUtils.lerp(a.x,b.x,e),Math.sin(e*Math.PI)*.38,THREE.MathUtils.lerp(a.z,b.z,e));if(t>=1)break;await sleep(16)}
+  const p=tileCoord(to);tokenGroups[playerIndex].position.set(p.x,.0,p.z);
 }
 async function playEvents(next) {
   if(!gameState || !next.events?.length) return;
@@ -129,11 +107,11 @@ async function playEvents(next) {
     if(ev.type==='retreat'){
       logEvent(ev.text,'bounce');
     } else if(ev.type==='move'){
-      await moveToken(playerIndex,ev.from,ev.to,260,.45);
+      await moveToken(playerIndex,ev.from,ev.to,Math.min(1000,Math.max(350,Math.abs(ev.to-ev.from)*85)));
     } else if(ev.type==='special'){
-      logEvent(ev.text,'special'); await sleep(250); await moveToken(playerIndex,ev.from,ev.to,200,.55);
+      await moveToken(playerIndex,ev.from,ev.to,600); logEvent(ev.text,'special');
     } else if(ev.type==='answer'){
-      if(!ev.correct) await moveToken(playerIndex,ev.from,ev.to,200,.4);
+      if(!ev.correct) await moveToken(playerIndex,ev.from,ev.to,500);
       logEvent(ev.text,ev.correct?'':'bounce');
     } else if(ev.type==='quiz'){
       logEvent(`抵達第 ${ev.tile} 格問答關卡。`,'');
