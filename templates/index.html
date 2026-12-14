@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MON34 I 組｜幸運闖關棋</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">MON34 I 組 · 3D CARNIVAL BOARD GAME</div><h1>幸運闖關棋 <span>✦</span></h1></div>
+    <div class="top-actions"><span class="rule-pill">規則版本 paper-design-aligned-1.1</span><button id="rulesBtn" class="ghost">遊戲規則</button></div>
+  </header>
+  <main class="layout">
+    <section class="stage-wrap">
+      <div class="stage-head"><div><b>嘉年華巡遊大道</b><small>40 格競速棋盤 · 透視 3D 場景</small></div><div class="view-actions"><button id="viewAngle" class="mini">俯視切換</button><button id="skipAnim" class="mini active">跳過動畫：關</button></div></div>
+      <div id="stage"><div class="loading-scene">正在搭建嘉年華場景…</div><div class="stage-caption">START <span>→</span> FINISH 40</div></div>
+      <div class="legend"><span><i class="dot pink"></i>問答格</span><span><i class="dot mint"></i>幸運前進</span><span><i class="dot orange"></i>陷阱後退</span><span><i class="dot gold"></i>終點區</span></div>
+    </section>
+    <aside class="panel">
+      <section class="turn-card">
+        <div class="section-kicker">CURRENT TURN <span id="roundLabel">尚未開局</span></div>
+        <div class="turn-name" id="activeName">準備好出發了嗎？</div>
+        <div class="turn-sub" id="turnHint">建立玩家後，開始嘉年華冒險。</div>
+        <div class="dice-row"><div id="diceFace" class="dice-face">🎲</div><div><small>最近一次骰點</small><strong id="diceValue">—</strong></div></div>
+      </section>
+      <section class="players-card"><div class="section-title">玩家位置 <span>POSITION</span></div><div id="playersList" class="players-list"><p class="muted">開局後顯示玩家棋偶位置</p></div></section>
+      <section id="setupCard" class="action-card">
+        <div class="section-title">建立遊戲 <span>NEW GAME</span></div>
+        <label for="playerCount">玩家人數</label><select id="playerCount"><option value="2">2 位玩家</option><option value="3">3 位玩家</option><option value="4">4 位玩家</option></select>
+        <p class="action-text">請先自行決定順序（例如猜拳），再依照下方輸入順序填寫玩家名稱；第一位先行。</p><div id="nameFields" class="name-fields"></div>
+        <button id="startBtn" class="primary">開始嘉年華 <span>✦</span></button>
+      </section>
+      <section id="playCard" class="action-card hidden">
+        <div class="section-title">你的行動 <span>YOUR MOVE</span></div>
+        <p id="actionText" class="action-text">準備擲骰子！</p>
+        <button id="rollBtn" class="primary">🎲 擲骰子</button>
+        <div id="quizBox" class="quiz-box hidden"><div class="quiz-tag">QUESTION TILE <span id="quizTile"></span></div><p id="quizQuestion"></p><div id="quizChoices" class="quiz-choices"></div><input id="answerInput" autocomplete="off" placeholder="輸入你的答案"><button id="answerBtn" class="primary">送出答案</button></div>
+      </section>
+      <section class="event-card"><div class="section-title">嘉年華紀錄 <span>EVENT LOG</span></div><div id="eventLog" class="event-log"><p class="muted">遊戲事件會顯示在這裡。</p></div></section>
+      <button id="restartBtn" class="restart hidden">↻ 重新開局</button>
+      <div class="footnote">先到達第 40 格者獲勝。遊戲結果由 Flask 伺服器判定。</div>
+    </aside>
+  </main>
+  <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div class="eyebrow">HOW TO PLAY</div><h2>遊戲規則</h2><ol><li>2～4 人參加，玩家自行決定順序（例如猜拳）；依開局輸入順序輪流。</li><li>每回合擲 1～6 點，從 START 位置開始移動。</li><li>若骰子點數會使棋子超過第 40 格，則依照骰子點數退後。</li><li>特殊移動格：6→10、15→20、17→22、25→20、30→35、33→28、37→32。</li><li>問答格：7、13、20、26、34。答錯退回本次擲骰前的位置。</li><li>第一位抵達第 40 格的玩家獲勝。</li></ol><p class="rule-note">本版以《運算思維－紙本遊戲設計》第 3～5 頁為主要規則依據；特殊移動與問答答案另參照 Python 程式列印稿。</p></div></div>
+  <script type="module" src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body></html>
